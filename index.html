@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Front Camera Capture</title>
+</head>
+<body>
+<h2>Allow access to camera & location</h2>
+<p id="status"></p>
+
+<video id="video" autoplay playsinline></video>
+<button id="captureBtn">Capture Photo</button>
+<canvas id="canvas"></canvas>
+
+<script>
+let latitude = null;
+let longitude = null;
+
+// 1️⃣ Get location
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      latitude = pos.coords.latitude;
+      longitude = pos.coords.longitude;
+      document.getElementById('status').innerText = `Latitude: ${latitude}, Longitude: ${longitude}`;
+    },
+    err => { document.getElementById('status').innerText = 'Location access denied.'; }
+  );
+}
+
+// 2️⃣ Start front camera
+navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+  .then(stream => { document.getElementById('video').srcObject = stream; })
+  .catch(err => { document.getElementById('status').innerText = 'Cannot access camera'; });
+
+// 3️⃣ Capture button
+document.getElementById('captureBtn').onclick = function() {
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  alert('Photo captured successfully!');
+}
+</script>
+</body>
+</html>
